@@ -1,0 +1,10 @@
+{
+  "name": "IoT Control System",
+  "description": "Dashboard for controlling IoT devices and monitoring sensors via MQTT with voice commands.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
