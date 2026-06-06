@@ -15,25 +15,25 @@ export function VoiceControl({ onCommand, onRequestSensorInfo }: VoiceControlPro
     if (isLockedRef.current) return;
     let matched = false;
 
-    if (t.includes('hidupkan relay satu') || t.includes('nyalakan relay satu') || t.includes('matikan relay satu')) {
+    if (t.includes('hidupkan relay satu') || t.includes('matikan relay satu')) {
       onCommand('1'); matched = true;
-    } else if (t.includes('hidupkan relay dua') || t.includes('nyalakan relay dua') || t.includes('matikan relay dua')) {
+    } else if (t.includes('hidupkan relay dua') || t.includes('matikan relay dua')) {
       onCommand('2'); matched = true;
-    } else if (t.includes('hidupkan relay tiga') || t.includes('nyalakan relay tiga') || t.includes('matikan relay tiga')) {
+    } else if (t.includes('hidupkan relay tiga') || t.includes('matikan relay tiga')) {
       onCommand('3'); matched = true;
-    } else if (t.includes('hidupkan relay empat') || t.includes('nyalakan relay empat') || t.includes('matikan relay empat')) {
+    } else if (t.includes('hidupkan relay empat') || t.includes('matikan relay empat')) {
       onCommand('4'); matched = true;
-    } else if (t.includes('hidupkan semua') || t.includes('semua nyala')) {
+    } else if (t.includes('hidupkan semua')) {
       onCommand('ON'); matched = true;
-    } else if (t.includes('matikan semua') || t.includes('semua mati')) {
+    } else if (t.includes('matikan semua')) {
       onCommand('OFF'); matched = true;
-    } else if (t.includes('pola satu')) {
+    } else if (t.includes('hidupkan pola satu') || t.includes('matikan pola satu')) {
       onCommand('POLA1'); matched = true;
-    } else if (t.includes('pola dua')) {
+    } else if (t.includes('hidupkan pola dua') || t.includes('matikan pola dua')) {
       onCommand('POLA2'); matched = true;
-    } else if (t.includes('stop') || t.includes('berhenti')) {
+    } else if (t.includes('stop')) {
       onCommand('STOP'); matched = true;
-    } else if (t.includes('baca sensor') || t.includes('info sensor') || t.includes('cek suhu')) {
+    } else if (t.includes('info dht')) {
       onRequestSensorInfo(); matched = true;
     }
 

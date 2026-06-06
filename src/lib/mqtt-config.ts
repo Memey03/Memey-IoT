@@ -2,17 +2,17 @@ export const BROKERS = [
   {
     id: 'mosquitto',
     name: 'test.mosquitto.org',
-    url: 'ws://test.mosquitto.org:9001',
-    options: {}
+    url: 'wss://test.mosquitto.org:8081',
+    options: {
+      clientId: `iot_web_1_${Math.random().toString(16).slice(2)}`
+    }
   },
   {
-    id: 'shiftr',
-    name: 'public.cloud.shiftr.io',
-    url: 'wss://public.cloud.shiftr.io:443',
+    id: 'mqttcool',
+    name: 'broker.mqtt.cool',
+    url: 'wss://broker.mqtt.cool:443/mqtt',
     options: {
-      username: 'public',
-      password: 'public',
-      clientId: `iot_web_${Math.random().toString(16).slice(2)}`
+      clientId: `iot_web_2_${Math.random().toString(16).slice(2)}`
     }
   },
   {
@@ -21,7 +21,7 @@ export const BROKERS = [
     url: 'wss://mqtt.flespi.io:443',
     options: {
       username: 'Sg5wMD6XCo3tb7dGJz9Ss0jZcLX8CqR1f5qiI03K8zPt8tkcdZJXiutyawoclTOo',
-      clientId: `iot_web_${Math.random().toString(16).slice(2)}`
+      clientId: `iot_web_3_${Math.random().toString(16).slice(2)}`
     }
   }
 ];

@@ -24,12 +24,14 @@ export default function App() {
     const mqtt = (window as any).mqtt;
     if (!mqtt) return;
     
+    let isMounted = true;
     // Initialize all 3 clients
     const clients = BROKERS.map((broker) => {
       try {
         const client = mqtt.connect(broker.url, broker.options);
         
         client.on('connect', () => {
+          if (!isMounted) return;
           setConnections((prev) =>
             prev.map((conn) => (conn.id === broker.id ? { ...conn, status: 'connected' } : conn))
           );
@@ -38,12 +40,15 @@ export default function App() {
         });
 
         client.on('close', () => {
+          if (!isMounted) return;
           setConnections((prev) =>
             prev.map((conn) => (conn.id === broker.id ? { ...conn, status: 'disconnected' } : conn))
           );
         });
 
         client.on('error', (err: any) => {
+          if (err && err.message && err.message.includes('client disconnecting')) return;
+          if (!isMounted) return;
           console.error(`MQTT Error (${broker.id}):`, err);
           setConnections((prev) =>
             prev.map((conn) => (conn.id === broker.id ? { ...conn, status: 'error' } : conn))
@@ -51,6 +56,7 @@ export default function App() {
         });
 
         client.on('message', (topic: string, message: any) => {
+          if (!isMounted) return;
           if (topic === TOPICS.subscribe) {
             try {
               const data = JSON.parse(message.toString());
@@ -75,7 +81,15 @@ export default function App() {
     clientsRef.current = clients;
 
     return () => {
-      clients.forEach((c: any) => c.end());
+      isMounted = false;
+      clients.forEach((c: any) => {
+        c.removeAllListeners('connect');
+        c.removeAllListeners('message');
+        c.removeAllListeners('close');
+        // Keep error listener or add a dummy one to prevent unhandled 'error' events during end()
+        c.on('error', () => {});
+        c.end(true);
+      });
       clientsRef.current = [];
     };
   }, [addLog]);
@@ -91,11 +105,28 @@ export default function App() {
   }, [addLog]);
 
   const handleSensorInfoRequest = useCallback(() => {
-    const text = `Suhu saat ini adalah ${sensorData.suhu ?? 'belum tersedia'} derajat celcius, dan kelembapan ${sensorData.kelembapan ?? 'belum tersedia'} persen.`;
+    let text = "";
+    if (sensorData.suhu === null && sensorData.kelembapan === null) {
+      text = "Sistem belum menerima data dari sensor D H T.";
+    } else {
+      text = `Status sensor D H T: Suhu saat ini ${sensorData.suhu} derajat celcius. Kelembapan udara ${sensorData.kelembapan} persen.`;
+    }
+    
     const synth = window.speechSynthesis;
     synth.cancel();
+    
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'id-ID';
+    utterance.pitch = 0.5; // Lower pitch to sound more synthetic/robotic
+    utterance.rate = 0.9;  // Slightly slower 
+
+    // Optional: try to find a specific Google Indonesian voice if available
+    const voices = synth.getVoices();
+    const idVoice = voices.find(v => v.lang === 'id-ID' && v.name.includes('Google'));
+    if(idVoice) {
+      utterance.voice = idVoice;
+    }
+
     synth.speak(utterance);
   }, [sensorData]);
 
